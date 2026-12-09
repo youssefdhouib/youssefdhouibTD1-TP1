@@ -6,12 +6,13 @@ import type { Project } from '../../models/project.model';
 import type { TaskStatus } from '../../models/task.model';
 import { ProjectStore } from '../../state/project.store';
 import { ProjectCard } from '../project-card/project-card';
+import { ProjectForm } from '../project-form/project-form';
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
   // FormsModule enables [(ngModel)] on the search input.
-  imports: [ProjectCard, EmptyState, FormsModule],
+  imports: [ProjectCard, ProjectForm, EmptyState, FormsModule],
   templateUrl: './project-list.html',
 })
 export class ProjectList implements OnInit {
@@ -25,8 +26,28 @@ export class ProjectList implements OnInit {
   readonly searchTerm = signal('');
   readonly projects = this.projectStore.projects;
   readonly selectedProject = this.projectStore.selectedProject;
+  readonly editingProject = signal<Project | null>(null);
+  readonly projectFormOpen = signal(false);
+  readonly formMessage = signal('');
+
+  saveProject(data: Omit<Project, 'id' | 'tasks'>, editor: ProjectForm): void {
+    const existing = this.editingProject();
+    const operation = existing ? this.projectService.updateProject(existing.id, data) : this.projectService.addProject(data);
+    operation.subscribe(() => {
+      this.editingProject.set(null);
+      editor.reset();
+      this.projectFormOpen.set(false);
+      this.formMessage.set('Projet enregistré avec succès.');
+    });
+  }
 
   // Recalculates automatically when the search text or project list changes.
+  openProjectForm(project: Project | null = null): void {
+    this.editingProject.set(project);
+    this.formMessage.set('');
+    this.projectFormOpen.set(true);
+  }
+
   readonly filteredProjects = computed(() => {
     // Ignore surrounding spaces and differences in letter case.
     const term = this.searchTerm().trim().toLowerCase();

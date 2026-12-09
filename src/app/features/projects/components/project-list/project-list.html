@@ -1,4 +1,12 @@
 <section aria-labelledby="projects-heading">
+  <button type="button" (click)="openProjectForm()" [disabled]="loading()"
+          class="mb-4 rounded-lg bg-blue-700 px-4 py-2 text-white disabled:opacity-50">Nouveau projet</button>
+  @if (projectFormOpen()) {
+  <app-project-form #editor [existingProject]="editingProject()" [saving]="loading()"
+                    (projectSubmit)="saveProject($event, editor)"
+                    (cancelled)="projectFormOpen.set(false); editingProject.set(null)" />
+  }
+  <p role="status" class="mb-4 text-emerald-800">{{ formMessage() }}</p>
   @if (loading()) {
     <p role="status" class="mb-4 text-blue-700">Chargement des projets...</p>
   }
@@ -35,6 +43,7 @@
     @for (project of filteredProjects(); track project.id) {
       <div class="flex flex-col gap-2">
       <app-project-card [project]="project" (projectSelected)="onProjectSelected($event)"
+                        (projectEdit)="openProjectForm($event)"
                         (taskStatusChange)="onTaskStatusChange($event)"
                         (taskDelete)="onTaskDelete($event)" />
       <!-- TP5 : la suppression HTTP modifie le signal partagé du service. -->

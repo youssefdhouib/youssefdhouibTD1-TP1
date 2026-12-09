@@ -7,7 +7,11 @@ import {
   PercentPipe,
   UpperCasePipe,
 } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { ProjectService } from '../../../../core/services/project.service';
+import { TaskService } from '../../../../core/services/task.service';
+import { TaskForm, TaskFormData } from '../../../tasks/components/task-form/task-form';
+import type { Task } from '../../models/task.model';
 import { FavoritesService } from '../../../../core/services/favorites.service';
 import type { Project } from '../../models/project.model';
 import type { TaskStatus } from '../../models/task.model';
@@ -21,6 +25,7 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
   // car ce composant est standalone.
   imports: [
     TaskList,
+    TaskForm,
     UpperCasePipe,
     DatePipe,
     CurrencyPipe,
@@ -34,6 +39,30 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
   host: { class: 'block h-full' },
 })
 export class ProjectCard {
+  readonly projectService = inject(ProjectService);
+  readonly taskService = inject(TaskService);
+  readonly taskMessage = signal('');
+  readonly projectEdit = output<Project>();
+  readonly taskFormOpen = signal(false);
+  readonly editingTask = signal<Task | null>(null);
+
+  openTaskForm(task: Task | null = null): void {
+    this.taskMessage.set('');
+    this.editingTask.set(task);
+    this.taskFormOpen.set(true);
+  }
+
+  saveTask(data: TaskFormData, editor: TaskForm): void {
+    // Le parent traite l'output de TaskForm et ferme le formulaire après succès.
+    const existing = this.editingTask();
+    const operation = existing ? this.taskService.updateTask(existing.id, data) : this.taskService.addTask(this.project().id, data);
+    operation.subscribe(() => {
+      editor.reset();
+      this.taskFormOpen.set(false);
+      this.editingTask.set(null);
+      this.taskMessage.set('Tâche enregistrée avec succès.');
+    });
+  }
   readonly favoritesService = inject(FavoritesService);
   // Required input: ProjectList passes one project with [project].
   readonly project = input.required<Project>();

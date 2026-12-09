@@ -98,10 +98,24 @@
       Tâches ({{ project().tasks.length }})
     </h4>
     <!-- Le filtre doit pouvoir accéder à toutes les tâches du projet. -->
-    <app-task-list [tasks]="project().tasks"
+    <button type="button" (click)="openTaskForm()" [disabled]="projectService.loading()"
+            [attr.aria-label]="'Ajouter une tâche à ' + project().name"
+            class="mb-4 rounded bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50">Ajouter une tâche</button>
+    <p role="status" class="mb-2 text-sm text-emerald-800">{{ taskMessage() }}</p>
+    @if (taskFormOpen()) {
+      @if (taskService.error(); as message) {
+        <p role="alert" class="mb-2 text-sm text-red-700">{{ message }}</p>
+      }
+      <app-task-form #taskEditor [task]="editingTask()" [saving]="projectService.loading()"
+                     (taskSubmit)="saveTask($event, taskEditor)" (cancelled)="taskFormOpen.set(false)" />
+    }
+    <app-task-list [tasks]="project().tasks" [allowEdit]="true" (taskEdit)="openTaskForm($event)"
                    (taskDelete)="taskDelete.emit({ projectId: project().id, taskId: $event })"
                    (taskStatusChange)="onTaskStatusChange($event)" />
   </div>
+  <button type="button" (click)="projectEdit.emit(project())" [disabled]="projectService.loading()"
+          [attr.aria-label]="'Modifier ' + project().name"
+          class="mb-2 rounded-lg border border-blue-700 px-4 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">Modifier le projet</button>
   <button type="button" (click)="selectProject()"
           [attr.aria-label]="'Sélectionner ' + project().name"
           class="min-h-11 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">

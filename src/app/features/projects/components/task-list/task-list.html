@@ -17,6 +17,8 @@
         <!-- Le parent transmet les données à son composant enfant. -->
         <app-task-item
           [task]="task"
+          [allowEdit]="allowEdit()"
+          (taskEdit)="taskEdit.emit(task)"
           [showAssignee]="showAssignee()"
           [assigneeName]="assigneeName(task.assigneeId)"
           (taskStatusChange)="taskStatusChange.emit({ taskId: task.id, status: $event })"

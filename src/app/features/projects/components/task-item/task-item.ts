@@ -27,6 +27,8 @@ export class TaskItem {
   readonly taskStatusChange = output<TaskStatus>();
   // Le parent reçoit la demande ; l'enfant ne supprime pas lui-même la tâche.
   readonly taskDelete = output<void>();
+  readonly allowEdit = input(false);
+  readonly taskEdit = output<void>();
 
   changeStatus(): void {
     let nextStatus: TaskStatus;

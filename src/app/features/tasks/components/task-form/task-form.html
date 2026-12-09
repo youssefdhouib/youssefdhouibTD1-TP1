@@ -1,0 +1,65 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="my-4 space-y-3 rounded-lg border border-slate-300 p-4" novalidate>
+  <h4 class="font-semibold">{{ task() ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h4>
+  <p class="text-xs text-slate-500">* Champ obligatoire</p>
+  <fieldset [disabled]="saving()" class="grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm">Titre *
+      <input formControlName="title" class="mt-1 w-full rounded border p-2"
+             [class.border-red-500]="invalid('title')" [class.border-green-600]="form.controls.title.valid && form.controls.title.touched" [class.border-slate-300]="!form.controls.title.touched" [attr.aria-invalid]="invalid('title')" />
+    </label>
+    @if (invalid('title')) {
+      <p class="text-sm text-red-700">
+        @if (form.controls.title.hasError('required')) { Le titre est obligatoire. }
+        @else if (form.controls.title.hasError('whitespace')) { Le titre ne peut pas contenir uniquement des espaces. }
+        @else if (form.controls.title.hasError('minlength')) { Le titre doit contenir au moins 3 caractères. }
+      </p>
+    }
+    <label class="block text-sm">Description
+      <textarea formControlName="description" rows="3" class="mt-1 w-full rounded border p-2"
+                [class.border-red-500]="invalid('description')" [class.border-green-600]="form.controls.description.valid && form.controls.description.touched" [class.border-slate-300]="!form.controls.description.touched" [attr.aria-invalid]="invalid('description')"></textarea>
+    </label>
+    @if (invalid('description')) {
+      <p class="text-sm text-red-700">La description ne doit pas dépasser 200 caractères.</p>
+    }
+    <label class="block text-sm">Priorité *
+      <select formControlName="priority" class="mt-1 w-full rounded border bg-white p-2"
+              [class.border-red-500]="invalid('priority')" [class.border-green-600]="form.controls.priority.valid && form.controls.priority.touched" [class.border-slate-300]="!form.controls.priority.touched" [attr.aria-invalid]="invalid('priority')">
+        <option value="Haute">Haute</option><option value="Moyenne">Moyenne</option><option value="Basse">Basse</option>
+      </select>
+    </label>
+    @if (invalid('priority')) { <p class="text-sm text-red-700">La priorité est obligatoire.</p> }
+    <label class="block text-sm">Statut *
+      <select formControlName="status" class="mt-1 w-full rounded border bg-white p-2"
+              [class.border-red-500]="invalid('status')" [class.border-green-600]="form.controls.status.valid && form.controls.status.touched" [class.border-slate-300]="!form.controls.status.touched" [attr.aria-invalid]="invalid('status')">
+        <option value="En attente">En attente</option><option value="En cours">En cours</option><option value="Terminé">Terminé</option>
+      </select>
+    </label>
+    @if (invalid('status')) { <p class="text-sm text-red-700">Le statut est obligatoire.</p> }
+    <label class="block text-sm">Date d'échéance *
+      <input type="date" formControlName="dueDate" class="mt-1 w-full rounded border p-2"
+             [class.border-red-500]="invalid('dueDate')" [class.border-green-600]="form.controls.dueDate.valid && form.controls.dueDate.touched" [class.border-slate-300]="!form.controls.dueDate.touched" [attr.aria-invalid]="invalid('dueDate')" />
+    </label>
+    @if (invalid('dueDate')) {
+      <p class="text-sm text-red-700">
+        @if (form.controls.dueDate.hasError('required')) { La date d'échéance est obligatoire. }
+        @else if (form.controls.dueDate.hasError('pastDate')) { L'échéance doit être aujourd'hui ou une date future. }
+      </p>
+    }
+    @if (form.hasError('completedWithoutDate') && (form.controls.status.touched || form.controls.dueDate.touched)) {
+      <p role="alert" class="text-sm text-red-700">Une tâche terminée doit avoir une date d'échéance.</p>
+    }
+    <label class="block text-sm">Utilisateur assigné (facultatif)
+      <select formControlName="assigneeId" class="mt-1 w-full rounded border bg-white p-2">
+        <option [ngValue]="null">Non assignée</option>
+        @for (user of users(); track user.id) { <option [ngValue]="user.id">{{ user.name }}</option> }
+      </select>
+    </label>
+    @if (userService.loading()) { <p role="status" class="text-sm">Chargement des utilisateurs...</p> }
+    @if (userService.error(); as message) {
+      <p role="alert" class="text-sm text-red-700">{{ message }} <button type="button" (click)="loadUsers()" class="underline">Réessayer</button></p>
+    }
+  </fieldset>
+  <button type="submit" [disabled]="saving() || form.invalid" class="rounded bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50">
+    {{ saving() ? 'Enregistrement...' : task() ? 'Enregistrer les modifications' : 'Enregistrer la tâche' }}
+  </button>
+  <button type="button" (click)="cancelled.emit()" [disabled]="saving()" class="ml-2 rounded border px-3 py-2 text-sm">Annuler</button>
+</form>

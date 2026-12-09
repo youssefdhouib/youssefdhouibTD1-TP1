@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { EMPTY, Observable, catchError, defer, finalize, of, shareReplay, tap } from 'rxjs';
 import type { Project } from '../../features/projects/models/project.model';
+import type { Task } from '../../features/projects/models/task.model';
 import { ProjectStore } from '../../features/projects/state/project.store';
 
 @Injectable({ providedIn: 'root' })
@@ -41,6 +42,65 @@ export class ProjectService {
         this.request$ = undefined;
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
+    );
+  }
+
+  addProject(project: Omit<Project, 'id' | 'tasks'>): Observable<Project> {
+    return this.saveProject(project);
+  }
+
+  updateProject(id: number, project: Omit<Project, 'id' | 'tasks'>): Observable<Project> {
+    const existing = this.projects().find(item => item.id === id);
+    if (!existing) { this.error.set('Projet introuvable.'); return EMPTY; }
+    return this.saveProject(project, existing);
+  }
+
+  saveProject(data: Omit<Project, 'id' | 'tasks'>, existing?: Project | null): Observable<Project> {
+    return defer(() => {
+      this.loading.set(true);
+      this.error.set(null);
+      // PATCH préserve les tâches du projet ; POST crée un projet sans tâches.
+      const { name, description, status, startDate, budget } = data;
+      const fields = { name, description, status, startDate, budget };
+      return existing
+        ? this.http.patch<Project>(`${this.url}/${existing.id}`, fields)
+        : this.http.post<Project>(this.url, { ...fields, tasks: [] });
+    }).pipe(
+      tap(saved => {
+        this.projects.update(projects => existing
+          ? projects.map(project => project.id === saved.id ? { ...project, ...saved } : project)
+          : [...projects, saved]);
+        if (this.store.selectedProject()?.id === saved.id) this.store.selectedProject.set(saved);
+      }),
+      catchError(() => {
+        this.error.set("Impossible d'enregistrer le projet. Les champs ont été conservés pour réessayer.");
+        return EMPTY;
+      }),
+      finalize(() => this.loading.set(false)),
+    );
+  }
+
+  saveTask(projectId: number, data: Omit<Task, 'id'>, taskId?: number): Observable<Project> {
+    return defer(() => {
+      this.loading.set(true);
+      this.error.set(null);
+      const project = this.projects().find(project => project.id === projectId);
+      if (!project) throw new Error('Projet introuvable');
+      // Identifiant unique dans l'application pour une nouvelle tâche.
+      const id = taskId ?? Math.max(0, ...this.projects().flatMap(p => p.tasks.map(t => t.id))) + 1;
+      const task: Task = { ...data, id };
+      const tasks = taskId === undefined ? [...project.tasks, task] : project.tasks.map(t => t.id === taskId ? task : t);
+      return this.http.patch<Project>(`${this.url}/${projectId}`, { tasks });
+    }).pipe(
+      tap(saved => {
+        this.projects.update(projects => projects.map(project => project.id === saved.id ? saved : project));
+        if (this.store.selectedProject()?.id === saved.id) this.store.selectedProject.set(saved);
+      }),
+      catchError(() => {
+        this.error.set("Impossible d'enregistrer la tâche. Les champs ont été conservés.");
+        return EMPTY;
+      }),
+      finalize(() => this.loading.set(false)),
     );
   }
 
