@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { TaskService } from '../../../../core/services/task.service';
 import { ProjectService } from '../../../../core/services/project.service';
 import { UserService } from '../../../../core/services/user.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
@@ -24,6 +25,7 @@ import { UserCard } from '../user-card/user-card';
   templateUrl: './user-list.html',
 })
 export class UserList implements OnInit {
+  private readonly tasks = inject(TaskService);
   private readonly userService = inject(UserService);
   private readonly projectService = inject(ProjectService);
   private readonly projectStore = inject(ProjectStore);
@@ -34,7 +36,6 @@ export class UserList implements OnInit {
   // Les deux vues partagent le même signal pour conserver leurs modifications.
   readonly projects = this.projectStore.projects;
   readonly searchTerm = signal('');
-  readonly selectedUser = signal<User | null>(null);
 
   readonly filteredUsers = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -61,16 +62,7 @@ export class UserList implements OnInit {
 
   // Mise à jour immuable du projet et de la tâche, comme dans ProjectList.
   onTaskStatusChange(event: { projectId: number; taskId: number; status: TaskStatus }): void {
-    this.projects.update(projects => projects.map(project =>
-      project.id === event.projectId
-        ? {
-            ...project,
-            tasks: project.tasks.map(task => task.id === event.taskId
-              ? { ...task, status: event.status }
-              : task),
-          }
-        : project
-    ));
+    this.tasks.changeStatus(event.projectId, event.taskId, event.status).subscribe();
   }
 
   onSearchTermChange(value: string): void {
@@ -79,15 +71,7 @@ export class UserList implements OnInit {
 
   // La suppression met aussi à jour les compteurs et l'autre vue via le store partagé.
   onTaskDelete(event: { projectId: number; taskId: number }): void {
-    this.projects.update(projects => projects.map(project =>
-      project.id === event.projectId
-        ? { ...project, tasks: project.tasks.filter(task => task.id !== event.taskId) }
-        : project
-    ));
+    this.tasks.deleteTask(event.projectId, event.taskId).subscribe();
   }
 
-  onUserSelected(user: User): void {
-    this.selectedUser.set(user);
-    console.log('Utilisateur sélectionné :', user);
-  }
 }

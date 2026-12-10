@@ -13,13 +13,7 @@
     <p class="text-sm text-slate-600">{{ filteredUsers().length }} / {{ users().length }} utilisateurs</p>
   </div>
 
-  <p aria-live="polite" class="mb-6 text-sm text-blue-900">
-    @if (selectedUser(); as selected) {
-      Utilisateur sélectionné : <strong>{{ selected.name }}</strong>
-    } @else {
-      Sélectionnez un utilisateur pour afficher son nom ici.
-    }
-  </p>
+  <p class="mb-6 text-sm text-slate-600">Cliquez sur un nom pour ouvrir le profil et ses tâches.</p>
 
   <div class="mb-6">
     <label for="user-search" class="mb-2 block text-sm font-medium text-slate-900">
@@ -41,7 +35,6 @@
         <app-user-card
           [user]="user"
           [projects]="projects()"
-          (userSelected)="onUserSelected($event)"
           (taskStatusChange)="onTaskStatusChange($event)"
           (taskDelete)="onTaskDelete($event)"
         />  

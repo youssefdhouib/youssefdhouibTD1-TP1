@@ -80,6 +80,15 @@ export class ProjectService {
     );
   }
 
+  // Toujours relire le projet pour le resolver, même au retour d'une route enfant.
+  getProjectById(id: number): Observable<Project> {
+    return this.http.get<Project>(`${this.url}/${id}`).pipe(
+      tap(project => this.projects.update(projects => projects.some(item => item.id === id)
+        ? projects.map(item => item.id === id ? project : item)
+        : [...projects, project])),
+    );
+  }
+
   saveTask(projectId: number, data: Omit<Task, 'id'>, taskId?: number): Observable<Project> {
     return defer(() => {
       this.loading.set(true);
@@ -100,6 +109,20 @@ export class ProjectService {
         this.error.set("Impossible d'enregistrer la tâche. Les champs ont été conservés.");
         return EMPTY;
       }),
+      finalize(() => this.loading.set(false)),
+    );
+  }
+
+  deleteTask(projectId: number, taskId: number): Observable<Project> {
+    return defer(() => {
+      this.loading.set(true);
+      this.error.set(null);
+      const project = this.projects().find(project => project.id === projectId);
+      if (!project) throw new Error('Projet introuvable');
+      return this.http.patch<Project>(`${this.url}/${projectId}`, { tasks: project.tasks.filter(task => task.id !== taskId) });
+    }).pipe(
+      tap(saved => this.projects.update(projects => projects.map(project => project.id === saved.id ? saved : project))),
+      catchError(() => { this.error.set('Impossible de supprimer la tâche.'); return EMPTY; }),
       finalize(() => this.loading.set(false)),
     );
   }

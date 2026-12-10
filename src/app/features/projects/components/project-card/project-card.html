@@ -98,27 +98,21 @@
       Tâches ({{ project().tasks.length }})
     </h4>
     <!-- Le filtre doit pouvoir accéder à toutes les tâches du projet. -->
-    <button type="button" (click)="openTaskForm()" [disabled]="projectService.loading()"
-            [attr.aria-label]="'Ajouter une tâche à ' + project().name"
-            class="mb-4 rounded bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50">Ajouter une tâche</button>
-    <p role="status" class="mb-2 text-sm text-emerald-800">{{ taskMessage() }}</p>
-    @if (taskFormOpen()) {
-      @if (taskService.error(); as message) {
-        <p role="alert" class="mb-2 text-sm text-red-700">{{ message }}</p>
-      }
-      <app-task-form #taskEditor [task]="editingTask()" [saving]="projectService.loading()"
-                     (taskSubmit)="saveTask($event, taskEditor)" (cancelled)="taskFormOpen.set(false)" />
-    }
-    <app-task-list [tasks]="project().tasks" [allowEdit]="true" (taskEdit)="openTaskForm($event)"
+    <a [routerLink]="['/projects', project().id, 'tasks', 'new']" fragment="task-form"
+       class="mb-4 inline-block rounded bg-blue-700 px-3 py-2 text-sm text-white">Ajouter une tâche</a>
+    <app-task-list [tasks]="project().tasks" [projectId]="project().id" [allowEdit]="true"
                    (taskDelete)="taskDelete.emit({ projectId: project().id, taskId: $event })"
                    (taskStatusChange)="onTaskStatusChange($event)" />
   </div>
-  <button type="button" (click)="projectEdit.emit(project())" [disabled]="projectService.loading()"
-          [attr.aria-label]="'Modifier ' + project().name"
-          class="mb-2 rounded-lg border border-blue-700 px-4 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">Modifier le projet</button>
-  <button type="button" (click)="selectProject()"
-          [attr.aria-label]="'Sélectionner ' + project().name"
-          class="min-h-11 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
-    Sélectionner
-  </button>
+  <div class="mb-3 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+    <a [routerLink]="['/projects', project().id, 'edit']"
+       class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-700">Modifier</a>
+    @if (allowDelete()) {
+      <button type="button" (click)="confirmDelete()" [disabled]="projectService.loading()"
+        [attr.aria-label]="'Supprimer le projet ' + project().name"
+        class="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50">Supprimer</button>
+    }
+  </div>
+  <a [routerLink]="['/projects', project().id]"
+     class="min-h-11 rounded-lg bg-blue-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-blue-800">Voir les détails</a>
 </article>

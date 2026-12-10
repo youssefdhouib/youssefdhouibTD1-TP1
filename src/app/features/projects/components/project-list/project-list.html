@@ -1,62 +1,32 @@
 <section aria-labelledby="projects-heading">
-  <button type="button" (click)="openProjectForm()" [disabled]="loading()"
-          class="mb-4 rounded-lg bg-blue-700 px-4 py-2 text-white disabled:opacity-50">Nouveau projet</button>
-  @if (projectFormOpen()) {
-  <app-project-form #editor [existingProject]="editingProject()" [saving]="loading()"
-                    (projectSubmit)="saveProject($event, editor)"
-                    (cancelled)="projectFormOpen.set(false); editingProject.set(null)" />
-  }
-  <p role="status" class="mb-4 text-emerald-800">{{ formMessage() }}</p>
-  @if (loading()) {
-    <p role="status" class="mb-4 text-blue-700">Chargement des projets...</p>
-  }
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 id="projects-heading" class="text-2xl font-semibold text-slate-900">Mes projets</h2>
+      <p class="mt-1 text-sm text-slate-600">{{ filteredProjects().length }} / {{ projects().length }} projets</p>
+    </div>
+    <a routerLink="/projects/new" class="rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">Nouveau projet</a>
+  </div>
+  @if (loading()) { <p role="status" class="mb-4 text-blue-700">Chargement des projets...</p> }
   @if (error(); as message) {
     <div role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-red-800">
-      {{ message }}
-      <button type="button" (click)="loadProjects()" class="ml-2 underline">Réessayer</button>
+      {{ message }} <button type="button" (click)="loadProjects()" class="ml-2 underline">Réessayer</button>
     </div>
+  } @else if (resolverError()) {
+    <p role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-red-800">Impossible de charger ce projet. Vérifiez que l'API est démarrée, puis réessayez.</p>
   }
-  <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-    <h2 id="projects-heading" class="text-2xl font-semibold text-slate-900">Mes projets</h2>
-    <p class="text-sm text-slate-600">{{ filteredProjects().length }} / {{ projects().length }} projets</p>
-  </div>
-  <p aria-live="polite" class="mb-6 text-sm text-blue-900">
-    @if (selectedProject(); as selected) {
-      Projet sélectionné : <strong>{{ selected.name }}</strong>
-    } @else {
-      Sélectionnez un projet pour le mettre en évidence.
-    }
-  </p>
   <div class="mb-6">
-    <label for="project-search" class="mb-2 block text-sm font-medium text-slate-900">
-      Rechercher un projet
-    </label>
-    <input
-      id="project-search"
-      type="search"
-      placeholder="Rechercher un projet..."
-      [(ngModel)]="searchTerm"
-      class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 focus:border-blue-700 focus:outline-2 focus:outline-blue-700"
-    />
+    <label for="project-search" class="mb-2 block text-sm font-medium text-slate-900">Rechercher un projet</label>
+    <input id="project-search" type="search" placeholder="Rechercher un projet..."
+      [ngModel]="searchTerm()" (ngModelChange)="onSearchTermChange($event)"
+      class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 focus:border-blue-700 focus:outline-2 focus:outline-blue-700" />
   </div>
   <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
     @for (project of filteredProjects(); track project.id) {
-      <div class="flex flex-col gap-2">
-      <app-project-card [project]="project" (projectSelected)="onProjectSelected($event)"
-                        (projectEdit)="openProjectForm($event)"
-                        (taskStatusChange)="onTaskStatusChange($event)"
-                        (taskDelete)="onTaskDelete($event)" />
-      <!-- TP5 : la suppression HTTP modifie le signal partagé du service. -->
-      <button type="button" (click)="deleteProject(project.id)" [disabled]="loading()"
-              [attr.aria-label]="'Supprimer le projet ' + project.name"
-              class="rounded-lg bg-red-700 px-4 py-2 text-sm text-white disabled:opacity-50">
-        Supprimer le projet
-      </button>
-      </div>
+      <app-project-card [project]="project" [allowDelete]="true"
+        (projectDelete)="deleteProject($event)"
+        (taskStatusChange)="onTaskStatusChange($event)" (taskDelete)="onTaskDelete($event)" />
     } @empty {
-      @if (!loading() && !error()) {
-        <app-empty-state message="Aucun projet ne correspond à votre recherche." />
-      }
+      @if (!loading() && !error()) { <app-empty-state message="Aucun projet ne correspond à votre recherche." /> }
     }
   </div>
 </section>

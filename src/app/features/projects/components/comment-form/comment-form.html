@@ -1,0 +1,36 @@
+<section class="mt-6 rounded-xl bg-white p-4 shadow-sm sm:p-6" aria-label="Commentaires du projet">
+  <h3 class="text-xl font-semibold">Commentaires</h3>
+  @if (loading()) { <p role="status" class="mt-3 text-slate-600">Chargement...</p> }
+  @if (error()) { <p role="alert" class="mt-3 text-red-700">{{ error() }}</p> }
+  <ul class="my-4 space-y-3">
+    @for (comment of comments(); track comment.id) {
+      <li class="rounded-lg bg-slate-50 p-4">
+        <p class="font-semibold">{{ comment.author }} <span class="text-xs font-normal text-slate-500">{{ comment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span></p>
+        <p class="mt-2 whitespace-pre-wrap text-slate-700">{{ comment.content }}</p>
+      </li>
+    } @empty { @if (!loading() && !error()) { <li class="text-sm text-slate-500">Aucun commentaire pour le moment.</li> } }
+  </ul>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" novalidate>
+    <fieldset [disabled]="saving()" class="grid gap-4 sm:grid-cols-2">
+      <div class="text-sm">
+        <label for="comment-author">Auteur *</label>
+        <input id="comment-author" formControlName="author" appShowError class="mt-1 w-full rounded-lg border border-slate-300 p-2" />
+      </div>
+      <div class="text-sm">
+        <label for="comment-email">Email *</label>
+        <input id="comment-email" type="email" formControlName="email" appShowError class="mt-1 w-full rounded-lg border border-slate-300 p-2" />
+      </div>
+      <div class="text-sm sm:col-span-2">
+        <label for="comment-content">Commentaire *</label>
+        <textarea id="comment-content" formControlName="content" appShowError rows="3" class="mt-1 w-full rounded-lg border border-slate-300 p-2"></textarea>
+      </div>
+    </fieldset>
+    <p class="text-xs text-slate-500">Validation asynchrone : utilisez une adresse non enregistrée dans la liste des utilisateurs.</p>
+    @if (form.pending) { <p role="status" class="text-sm text-blue-700">Vérification de l’adresse email...</p> }
+    @if (success()) { <p role="status" class="text-sm text-emerald-800">{{ success() }}</p> }
+    <button type="submit" [disabled]="form.invalid || form.pending || saving()"
+            class="rounded-lg bg-blue-700 px-4 py-2 text-white disabled:opacity-50">
+      {{ saving() ? 'Enregistrement...' : 'Ajouter commentaire' }}
+    </button>
+  </form>
+</section>

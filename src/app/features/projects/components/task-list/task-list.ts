@@ -19,7 +19,7 @@ export class TaskList implements OnInit {
   readonly tasks = input.required<Task[]>();
   readonly showAssignee = input(true);
   readonly allowEdit = input(false);
-  readonly taskEdit = output<Task>();
+  readonly projectId = input<number>();
   readonly taskDelete = output<number>();
   readonly statusFilter = signal<'Toutes' | 'En cours' | 'Terminé'>('Toutes');
   // Filtre sans modifier la liste fournie par le parent.

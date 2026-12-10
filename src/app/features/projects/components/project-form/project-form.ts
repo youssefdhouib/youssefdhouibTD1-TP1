@@ -15,6 +15,8 @@ export class ProjectForm {
   readonly projectSubmit = output<Omit<Project, 'id' | 'tasks'>>();
   readonly cancelled = output<void>();
   private readonly form = viewChild<NgForm>('projectForm');
+  // Le guard interroge le formulaire, sans accéder à ses détails internes.
+  isDirty(): boolean { return !!this.form()?.dirty; }
 
   constructor() {
     effect(() => {

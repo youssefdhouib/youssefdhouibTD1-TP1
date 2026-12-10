@@ -14,7 +14,7 @@
         <div class="min-w-0">
           <!-- TitleCasePipe met la première lettre de chaque mot en majuscule. -->
           <h3 class="truncate text-xl font-semibold text-slate-900">
-            {{ user().name | titlecase }}
+            <a [routerLink]="['/users', user().id]" class="hover:underline">{{ user().name | titlecase }}</a>
           </h3>
           <!-- LowerCasePipe affiche toute l'adresse email en minuscules. -->
           <p class="mt-1 truncate text-sm text-slate-600">
@@ -63,12 +63,7 @@
   </div>
 
   <div class="border-t border-slate-200 p-4">
-    <button
-      type="button"
-      (click)="selectUser()"
-      class="min-h-11 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
-    >
-      Sélectionner
-    </button>
+    <a [routerLink]="['/users', user().id]"
+       class="block min-h-11 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-blue-800">Voir le profil</a>
   </div>
 </article>

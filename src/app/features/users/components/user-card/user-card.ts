@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { LowerCasePipe, NgClass, NgStyle, TitleCasePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
@@ -12,7 +13,7 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
   selector: 'app-user-card',
   standalone: true,
   // Pipes intégrés utilisés pour formater le nom et l'adresse email.
-  imports: [UserProjectGroup, EmptyState, TitleCasePipe, LowerCasePipe, InitialsPipe, NgClass, NgStyle, HighlightDirective],
+  imports: [RouterLink, UserProjectGroup, EmptyState, TitleCasePipe, LowerCasePipe, InitialsPipe, NgClass, NgStyle, HighlightDirective],
   styleUrl: './user-card.css',
   templateUrl: './user-card.html',
   host: { class: 'block h-full' },
@@ -20,7 +21,6 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
 export class UserCard {
   readonly user = input.required<User>();
   readonly projects = input.required<Project[]>();
-  readonly userSelected = output<User>();
   readonly taskDelete = output<{ projectId: number; taskId: number }>();
   // Relaye l'événement ; seul le parent UserList met à jour les données.
   readonly taskStatusChange = output<{ projectId: number; taskId: number; status: TaskStatus }>();
@@ -60,7 +60,4 @@ export class UserCard {
       .filter((group) => group.tasks.length > 0),
   );
 
-  selectUser(): void {
-    this.userSelected.emit(this.user());
-  }
 }

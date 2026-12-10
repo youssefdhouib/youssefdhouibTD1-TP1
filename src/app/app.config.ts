@@ -3,14 +3,18 @@ import {
   LOCALE_ID,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withRouterConfig } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({
+      anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled',
+    }), withRouterConfig({
+      paramsInheritanceStrategy: 'always',
+    })),
     provideHttpClient(),
     {
       provide: LOCALE_ID,

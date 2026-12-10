@@ -18,7 +18,7 @@
         <app-task-item
           [task]="task"
           [allowEdit]="allowEdit()"
-          (taskEdit)="taskEdit.emit(task)"
+          [projectId]="projectId()"
           [showAssignee]="showAssignee()"
           [assigneeName]="assigneeName(task.assigneeId)"
           (taskStatusChange)="taskStatusChange.emit({ taskId: task.id, status: $event })"

@@ -16,13 +16,11 @@ Application : http://localhost:4200/ — API : http://localhost:3000/projects
 et http://localhost:3000/users/1.
 
 Dans la console du navigateur, comparer les identifiants ProjectService affichés
-par ProjectList et UserList : ils doivent être identiques. Le constructeur de chaque
+par les composants qui le consomment : ils doivent être identiques. Le constructeur de chaque
 service ne s'exécute qu'une fois par démarrage de l'application.
 
 Les données initiales sont dans db.json. Supprimer un projet effectue une requête
-DELETE et enregistre la suppression dans ce fichier. Les changements de statut et
-les suppressions de tâches du TP4 restent en mémoire et se réinitialisent après
-un rechargement complet de la page.
+DELETE et enregistre la suppression dans ce fichier. Depuis le TP7, les changements de statut et les suppressions de tâches sont également enregistrés via HTTP dans db.json.
 
 Pour tester les erreurs, arrêter l'API avant de charger la page, puis la relancer
 et cliquer sur Réessayer.
@@ -101,3 +99,52 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## TP7 — Routage Angular
+
+Les formulaires du TP6 sont réutilisés dans des pages dédiées. Le routeur remplace
+l'ancien affichage conditionnel des vues dans le composant racine.
+
+| URL | Rôle |
+| --- | --- |
+| `/` | Redirection vers les projets |
+| `/projects?q=site` | Liste et recherche conservée dans l'URL |
+| `/projects/new` | Création d'un projet |
+| `/projects/:id` | Détail chargé par le resolver et commentaires |
+| `/projects/:id/edit` | Modification du projet |
+| `/projects/:id/tasks/new` | Création d'une tâche dans le second router-outlet |
+| `/projects/:id/tasks/:taskId/edit` | Modification d'une tâche |
+| `/users`, `/users/:id` | Liste et profil d'un utilisateur |
+| `/favorites` | Projets marqués d'une étoile |
+| `/admin`, `/admin/projects`, `/admin/users` | Fonctionnalité chargée à la demande |
+| Autre URL | Page 404 avec retour aux projets |
+
+- `app.routes.ts` décrit les routes ; `app.config.ts` active la transmission aux
+  inputs, l'héritage des paramètres et le défilement vers les formulaires.
+- `projectResolver` charge le projet avant l'affichage, redirige les identifiants
+  absents vers la 404 et se relance au retour du formulaire de tâche.
+- `adminGuard` vérifie le signal de `AuthService`. Le bouton « Mode admin » est
+  une simulation pédagogique en mémoire, réinitialisée au rechargement.
+- `unsavedChangesGuard` demande confirmation avant de quitter un formulaire
+  de projet modifié. Annuler la confirmation conserve les champs.
+- Les favoris restent en mémoire pendant la navigation, comme au TP5.
+- Le bonus `CommentForm` utilise un formulaire réactif, `ShowErrorDirective` et
+  `emailExistsValidator`. Pour ce TP, une adresse déjà présente dans les
+  utilisateurs est refusée. Une vérification indisponible bloque l'envoi.
+- Les commentaires sont enregistrés dans la ressource `comments` de `db.json`.
+  Les projets et leurs tâches gardent leur structure imbriquée existante.
+
+### Vérification manuelle
+
+1. Lancer `npm run api` et `npm start`.
+2. Rechercher « mobile », actualiser : la recherche et `?q=mobile` sont conservés.
+3. Ajouter une étoile et ouvrir Favoris ; retirer l'étoile pour tester l'état vide.
+4. Ouvrir un projet, ajouter/modifier une tâche, enregistrer : retour au détail actualisé.
+5. Modifier un formulaire de projet puis changer de page : tester les deux réponses de confirmation.
+6. Ouvrir Administration sans puis avec le mode admin.
+7. Tester une URL inconnue et `/projects/999999` : page 404.
+8. Ajouter un commentaire avec un email disponible ; tester aussi un email utilisateur existant.
+9. Dans Network, le chunk `admin-routes` apparaît à la première visite autorisée d'Administration.
+
+`npm run build` vérifie la compilation et affiche le chunk séparé de l'administration.
+`npm test -- --watch=false` exécute les tests.

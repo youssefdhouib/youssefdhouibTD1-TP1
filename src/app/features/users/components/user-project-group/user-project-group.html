@@ -6,7 +6,7 @@
     </span>
   </header>
   <div class="p-4">
-    <app-task-list [tasks]="tasks()" [showAssignee]="false"
+    <app-task-list [tasks]="tasks()" [projectId]="project().id" [allowEdit]="true" [showAssignee]="false"
                    (taskDelete)="taskDelete.emit({ projectId: project().id, taskId: $event })"
                    (taskStatusChange)="onTaskStatusChange($event)" />
   </div>

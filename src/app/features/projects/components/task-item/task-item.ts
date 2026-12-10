@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { DatePipe, NgClass, NgStyle } from '@angular/common';
 import { TaskStatusBadge } from '../../../../shared/components/task-status-badge/task-status-badge';
 import { Component, input, output } from '@angular/core';
@@ -12,7 +13,7 @@ import type { Task, TaskStatus } from '../../models/task.model';
   selector: 'app-task-item',
   standalone: true,
   // Réutilise les pipes du TP3 pour la date et la description.
-  imports: [DatePipe, DeadlinePipe, TruncatePipe, NgClass, NgStyle, HighlightDirective, OverdueDirective, TooltipDirective, TaskStatusBadge],
+  imports: [RouterLink, DatePipe, DeadlinePipe, TruncatePipe, NgClass, NgStyle, HighlightDirective, OverdueDirective, TooltipDirective, TaskStatusBadge],
   templateUrl: './task-item.html',
   styleUrl: './task-item.css',
 })
@@ -28,7 +29,7 @@ export class TaskItem {
   // Le parent reçoit la demande ; l'enfant ne supprime pas lui-même la tâche.
   readonly taskDelete = output<void>();
   readonly allowEdit = input(false);
-  readonly taskEdit = output<void>();
+  readonly projectId = input<number>();
 
   changeStatus(): void {
     let nextStatus: TaskStatus;
